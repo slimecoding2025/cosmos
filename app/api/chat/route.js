@@ -32,7 +32,33 @@ Keep answers very concise — 2-3 sentences.`,
 
 const fail = (error, status) => Response.json({ error }, { status });
 
+// Request limits, kept in memory: they apply per server instance and reset on restarts.
+const PER_MINUTE = 10;
+const PER_DAY = 200;
+const hits = new Map();
+let day = "";
+let total = 0;
+
+function allow(ip) {
+  const now = Date.now();
+  const today = new Date(now).toISOString().slice(0, 10);
+  if (today !== day) {
+    day = today;
+    total = 0;
+    hits.clear();
+  }
+  const recent = (hits.get(ip) || []).filter((t) => now - t < 60_000);
+  if (recent.length >= PER_MINUTE || total >= PER_DAY) return false;
+  recent.push(now);
+  hits.set(ip, recent);
+  total += 1;
+  return true;
+}
+
 export async function POST(request) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  if (!allow(ip)) return fail("Too many requests, try again later", 429);
+
   const apiKey = process.env.OPENROUTER_API_KEY || process.env.NEXT_PUBLIC_OPENROUTER_API_KEY;
   if (!apiKey) return fail("OPENROUTER_API_KEY is not configured", 500);
 
