@@ -15,4 +15,4 @@ npm install
 npm run dev
 ```
 
-Set `NEXT_PUBLIC_OPENROUTER_API_KEY` in `.env.local`.
+Set `OPENROUTER_API_KEY` in `.env.local`. The key is only used on the server (`app/api/chat/route.js`).

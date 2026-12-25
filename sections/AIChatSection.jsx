@@ -11,17 +11,6 @@ const OWNER = {
   phone: "+216 27870862",
 };
 
-const SYSTEM_PROMPT = `
-You are COSMOS-AI, an advanced AI specialized in astronomy, astrophysics, and cosmology.
-Created by ${OWNER.name} (${OWNER.website}).
-
-Rules:
-- Explain space topics clearly
-- Be scientific but inspiring
-- Use 2–4 paragraphs max
-- Mention real cosmic facts when possible
-`;
-
 export default function AIChatSection() {
   const [messages, setMessages] = useState([
     {
@@ -50,11 +39,7 @@ export default function AIChatSection() {
     setLoading(true);
 
     try {
-      const reply = await sendToCosmosAI(
-        newMessages,
-        SYSTEM_PROMPT,
-        1000
-      );
+      const reply = await sendToCosmosAI(newMessages);
 
       setMessages((prev) => [
         ...prev,

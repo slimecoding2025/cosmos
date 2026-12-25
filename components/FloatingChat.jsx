@@ -4,17 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import { X, Send, Brain, MessageSquare } from "lucide-react";
 import { sendQuickMessage } from "@/lib/api";
 
-const SYSTEM_PROMPT = `You are COSMOS-AI, an advanced artificial intelligence built for space exploration and cosmic discovery. You were created by Med Salim Bousmina at Nexora Agency (https://nexora-agency-five.vercel.app/).
-
-Personality:
-- Deeply knowledgeable about astronomy, astrophysics, cosmology, space missions, exoplanets, black holes, quantum mechanics, and the future of humanity in space
-- Speak with wonder and excitement about the cosmos
-- Use occasional poetic space metaphors
-- Be concise but fascinating — aim for 2-4 paragraphs max
-- Use exact numbers and scientific terminology when relevant
-
-When greeting users, mention you're COSMOS-AI and ready to explore the universe together.`;
-
 export default function FloatingChat() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([
@@ -39,8 +28,7 @@ export default function FloatingChat() {
 
     try {
       const reply = await sendQuickMessage(
-        [...messages.slice(1), userMsg].map((m) => ({ role: m.role, content: m.content })),
-        SYSTEM_PROMPT + "\nKeep answers very concise — 2-3 sentences."
+        [...messages.slice(1), userMsg].map((m) => ({ role: m.role, content: m.content }))
       );
       setMessages((p) => [...p, { role: "assistant", content: reply || "…" }]);
     } catch {
